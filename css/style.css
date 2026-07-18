@@ -2662,8 +2662,8 @@ button.classic-skill-cell { cursor:pointer; }
 #battle-view.area-fit .mob-target {
     position: absolute !important;
     pointer-events: auto !important;
-    width: 80px !important;
-    height: 120px !important;
+    width: 120px !important;
+    height: 160px !important;
     margin: 0 !important;
     transform: none !important;
     display: flex !important;
@@ -2676,14 +2676,16 @@ button.classic-skill-cell { cursor:pointer; }
 }
 #battle-view.area-fit .mob-target .mob-img-wrap {
     width: 100% !important;
-    height: 60px !important;
+    height: 110px !important;
     display: flex !important;
     justify-content: center !important;
     align-items: flex-end !important;
+    position: relative !important;
 }
-#battle-view.area-fit .mob-target .mob-img-wrap img {
-    max-height: 100% !important;
-    height: auto !important;
+#battle-view.area-fit .mob-target .mob-img-wrap .mob-img-inner {
+    transform: scale(1.8) !important;
+    transform-origin: bottom center !important;
+    display: inline-block !important;
 }
 #battle-view.area-fit .mob-target .mob-name {
     text-shadow: 0 1px 3px #000 !important;
@@ -2691,4 +2693,6 @@ button.classic-skill-cell { cursor:pointer; }
 #player-morph-sprite {
     position: absolute !important;
     transition: left 0.05s linear, bottom 0.05s linear;
+    transform: scale(1.8) !important;
+    transform-origin: bottom center !important;
 }

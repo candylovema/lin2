@@ -3413,6 +3413,7 @@ function _origAuthorizedHost() {
 
 // 官方版指引橫幅（中性·無指控）：僅在非官方網域顯示；若被移除可安全重掛（見 gameLoop）
 function _origEnforce() {
+  return; // 🆕 依用戶要求關閉上方 Banner
   try {
     if (_origAuthorizedHost()) return;
     if (!document.body || document.getElementById('_orig_pbar')) return;
