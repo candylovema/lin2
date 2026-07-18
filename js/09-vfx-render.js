@@ -2226,7 +2226,8 @@ setInterval(() => { if (!document.hidden) { try { _mobAnimApply(); } catch (e) {
 // 🚀 效能：分頁面板重繪保護＋節流。狩獵時扣箭/耗肉/掉寶會每 tick 觸發 renderTabs 重建整個面板，
 //    重建會洗掉按鈕→在 mousedown↔mouseup 間重建使「賣出/強化」點擊失效並造成卡頓。
 
-// 🆕 2D 戰鬥點擊移動監聽器
+// 🆕 2D 戰鬥點擊與鍵盤移動監聽器
+window.pressedKeys = {};
 function _init2DClickMove() {
     let bv = document.getElementById('battle-view');
     if (bv) {
@@ -2234,16 +2235,37 @@ function _init2DClickMove() {
             if (e.target.closest('.mob-target, button, input, select, textarea')) return;
             
             let rect = bv.getBoundingClientRect();
-            let clickX = e.clientX - rect.left;
-            let clickY = rect.bottom - e.clientY;
+            let scale = 800 / rect.width;
             
-            let scaleX = 800 / rect.width;
-            let scaleY = 242 / rect.height;
+            let clickX = (e.clientX - rect.left) * scale;
+            let clickY = (rect.bottom - e.clientY) * scale;
             
-            playerTargetX = Math.max(50, Math.min(750, clickX * scaleX));
-            playerTargetY = Math.max(30, Math.min(210, clickY * scaleY));
+            // 忽略天空與上方選單區的點擊
+            if (clickY > 230) return;
+            
+            playerTargetX = Math.max(30, Math.min(770, clickX));
+            playerTargetY = Math.max(20, Math.min(220, clickY));
         });
     }
+
+    // 鍵盤 WASD / 方向鍵控制
+    window.addEventListener('keydown', function(e) {
+        if (document.activeElement && (document.activeElement.tagName === 'INPUT' || document.activeElement.tagName === 'TEXTAREA' || document.activeElement.isContentEditable)) {
+            return;
+        }
+        let key = e.key.toLowerCase();
+        if (['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright'].includes(key)) {
+            window.pressedKeys[key] = true;
+            e.preventDefault(); // 阻止瀏覽器滾動
+        }
+    });
+
+    window.addEventListener('keyup', function(e) {
+        let key = e.key.toLowerCase();
+        if (window.pressedKeys[key]) {
+            delete window.pressedKeys[key];
+        }
+    });
 }
 if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', _init2DClickMove);

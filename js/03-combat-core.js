@@ -512,12 +512,31 @@ function tick() {
     
     // 🔧 slowAtk / cleave 的遞減已由上方 statuses 通用迴圈處理（先前此處第二次遞減導致持續時間減半：寒冰吐息 8 秒變 4 秒、切割 2 秒變 1 秒）
     if(canAct) {
-        // (1) 走向點擊目標點
-        if (playerTargetX !== null && playerTargetY !== null) {
+        let playerSpeed = 12; // 玩家移動速度 (像素/tick)
+        let keyDx = 0;
+        let keyDy = 0;
+
+        // (1) 鍵盤 WASD 與方向鍵控制
+        if (window.pressedKeys) {
+            if (window.pressedKeys['w'] || window.pressedKeys['arrowup']) keyDy += 1;
+            if (window.pressedKeys['s'] || window.pressedKeys['arrowdown']) keyDy -= 1;
+            if (window.pressedKeys['a'] || window.pressedKeys['arrowleft']) keyDx -= 1;
+            if (window.pressedKeys['d'] || window.pressedKeys['arrowright']) keyDx += 1;
+        }
+
+        if (keyDx !== 0 || keyDy !== 0) {
+            // 鍵盤移動時，清除點擊移動的目標點
+            playerTargetX = null;
+            playerTargetY = null;
+
+            let len = Math.hypot(keyDx, keyDy);
+            playerX = Math.max(30, Math.min(770, playerX + (keyDx / len) * playerSpeed));
+            playerY = Math.max(20, Math.min(220, playerY + (keyDy / len) * playerSpeed));
+        } else if (playerTargetX !== null && playerTargetY !== null) {
+            // (2) 走向點擊的目標點
             let dx = playerTargetX - playerX;
             let dy = playerTargetY - playerY;
             let dist = Math.hypot(dx, dy);
-            let playerSpeed = 12; // 玩家移動速度 (像素/tick)
             if (dist <= playerSpeed) {
                 playerX = playerTargetX;
                 playerY = playerTargetY;
@@ -529,22 +548,28 @@ function tick() {
             }
         }
         
-        // (2) 走向被鎖定的怪 (如果超出攻擊範圍)
+        // (3) 走向被鎖定的怪 (如果沒有手動移動，且超出攻擊範圍，則會自動追擊)
         let activeMob = mapState.mobs[mapState.targetIdx];
         let inRangeToAttack = true;
+        let isManuallyMoving = (playerTargetX !== null && playerTargetY !== null) || (keyDx !== 0 || keyDy !== 0);
+
         if (activeMob && activeMob.curHp > 0 && !activeMob._dead) {
             let distToMob = Math.hypot(activeMob.x - playerX, activeMob.y - playerY);
             let atkRange = getPlayerAttackRange();
             if (distToMob > atkRange) {
                 inRangeToAttack = false;
-                // 設定移動目標為怪物的座標，主動走向怪物
-                playerTargetX = activeMob.x;
-                playerTargetY = activeMob.y;
-            } else {
-                // 如果已經在範圍內，清除移動目標以停下來攻擊
-                if (playerTargetX === activeMob.x && playerTargetY === activeMob.y) {
-                    playerTargetX = null;
-                    playerTargetY = null;
+                // 如果沒有手動移動輸入，自動走向怪
+                if (!isManuallyMoving) {
+                    let dx = activeMob.x - playerX;
+                    let dy = activeMob.y - playerY;
+                    let dist = Math.hypot(dx, dy);
+                    if (dist <= playerSpeed) {
+                        playerX = activeMob.x;
+                        playerY = activeMob.y;
+                    } else {
+                        playerX += (dx / dist) * playerSpeed;
+                        playerY += (dy / dist) * playerSpeed;
+                    }
                 }
             }
         }
