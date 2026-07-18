@@ -1243,7 +1243,7 @@ function _renderMobsImpl() {
             // 🆕 2D 定位：覆蓋原本隨機散佈與攻城定位，直接使用 2D 座標
             let _scat = '';
             if (m.x !== undefined && m.y !== undefined) {
-                _scat = ` style="left: calc(${m.x}px - 40px); bottom: ${m.y}px; z-index: ${Math.round(250 - m.y)};"`;
+                _scat = ` style="left: calc(${(m.x / 800) * 100}% - 60px); bottom: ${(m.y / 242) * 100}%; z-index: ${Math.round(250 - m.y)};"`;
             }
             let _sfCls = '';
             // 🌑 v2.7.17 真實影子 sprite 圖層：本體圖層下疊一層同步影子 img（idle_s_0 為初始貼圖·_mobAnimApply 逐幀同步）；同時隱藏 CSS 橢圓（比照烙印影子）
@@ -2060,8 +2060,8 @@ function _playerMorphApply() {   // 8fps ticker 驅動（🗡️ v3.0.67 形態�
     } else if (_pmState.el.parentElement !== bv) bv.appendChild(_pmState.el);
     {
         let _pw = (a.idle && a.idle[0]) ? a.idle[0].naturalWidth : 100;
-        _pmState.el.style.left = 'calc(' + playerX + 'px - ' + Math.round(_pw / 2) + 'px)';
-        _pmState.el.style.bottom = playerY + 'px';
+        _pmState.el.style.left = 'calc(' + ((playerX / 800) * 100) + '% - ' + Math.round(_pw / 2) + 'px)';
+        _pmState.el.style.bottom = ((playerY / 242) * 100) + '%';
         _pmState.el.style.zIndex = String(Math.round(250 - playerY));
     }
     if (CLASS_ANIM_3DIR.has(player.avatar) || MORPH_ANIM_3DIR.has(_playerMorphName() || '')) _class3Facing(player, _pmState.el);   // 🧭 v3.2.12 依攻擊目標更新朝向（寫 player._face3·下一幀 _classForm/_playerBattleForm 生效）·v3.5.10 三方向變身亦更新
@@ -2235,16 +2235,15 @@ function _init2DClickMove() {
             if (e.target.closest('.mob-target, button, input, select, textarea')) return;
             
             let rect = bv.getBoundingClientRect();
-            let scale = 800 / rect.width;
+            let scaleX = 800 / rect.width;
+            let scaleY = 242 / rect.height;
             
-            let clickX = (e.clientX - rect.left) * scale;
-            let clickY = (rect.bottom - e.clientY) * scale;
+            let clickX = (e.clientX - rect.left) * scaleX;
+            let clickY = (rect.bottom - e.clientY) * scaleY;
             
-            // 忽略天空與上方選單區的點擊
-            if (clickY > 230) return;
-            
-            playerTargetX = Math.max(30, Math.min(770, clickX));
-            playerTargetY = Math.max(20, Math.min(220, clickY));
+            // 由於整張地圖拉大，放寬可點擊的移動上限，允許走到更邊界的位置
+            playerTargetX = Math.max(10, Math.min(790, clickX));
+            playerTargetY = Math.max(10, Math.min(235, clickY));
         });
     }
 

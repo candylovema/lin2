@@ -530,8 +530,8 @@ function tick() {
             playerTargetY = null;
 
             let len = Math.hypot(keyDx, keyDy);
-            playerX = Math.max(30, Math.min(770, playerX + (keyDx / len) * playerSpeed));
-            playerY = Math.max(20, Math.min(220, playerY + (keyDy / len) * playerSpeed));
+            playerX = Math.max(10, Math.min(790, playerX + (keyDx / len) * playerSpeed));
+            playerY = Math.max(10, Math.min(235, playerY + (keyDy / len) * playerSpeed));
         } else if (playerTargetX !== null && playerTargetY !== null) {
             // (2) 走向點擊的目標點
             let dx = playerTargetX - playerX;
