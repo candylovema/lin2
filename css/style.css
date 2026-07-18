@@ -2682,7 +2682,8 @@ button.classic-skill-cell { cursor:pointer; }
     align-items: flex-end !important;
     position: relative !important;
 }
-#battle-view.area-fit .mob-target .mob-img-wrap .mob-img-inner {
+#battle-view.area-fit #mob-list .mob-target .mob-img-wrap .mob-img-inner,
+#battle-view.area-fit #mob-list .mob-target .mob-img-wrap .mob-img-inner.mob-anim {
     transform: scale(1.8) !important;
     transform-origin: bottom center !important;
     display: inline-block !important;

@@ -554,7 +554,7 @@ function tick() {
         let isManuallyMoving = (playerTargetX !== null && playerTargetY !== null) || (keyDx !== 0 || keyDy !== 0);
 
         if (activeMob && activeMob.curHp > 0 && !activeMob._dead) {
-            let distToMob = Math.hypot(activeMob.x - playerX, activeMob.y - playerY);
+            let distToMob = Math.hypot(activeMob.x - playerX, (activeMob.y - playerY) * 3.3);
             let atkRange = getPlayerAttackRange();
             if (distToMob > atkRange) {
                 inRangeToAttack = false;
@@ -669,7 +669,8 @@ function tick() {
             m._aggroed = false;
         }
 
-        let distToPlayer = Math.hypot(playerX - m.x, playerY - m.y);
+        let distToPlayer = Math.hypot(playerX - m.x, (playerY - m.y) * 3.3);
+        let unscaledDist = Math.hypot(playerX - m.x, playerY - m.y);
         
         // (1) 警覺/仇恨判定 (非被動怪，且玩家未隱身，且距離小於 180)
         let visible = !isInvisible();
@@ -694,8 +695,9 @@ function tick() {
                 let mobSpeed = 5; // 追擊移動速度
                 let dx = playerX - m.x;
                 let dy = playerY - m.y;
-                m.x += (dx / distToPlayer) * mobSpeed;
-                m.y += (dy / distToPlayer) * mobSpeed;
+                let divisor = unscaledDist || 1;
+                m.x += (dx / divisor) * mobSpeed;
+                m.y += (dy / divisor) * mobSpeed;
                 continue; // 本 tick 只移動，不進行攻擊與魔法施放
             }
         } else {
