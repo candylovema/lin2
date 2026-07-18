@@ -45,8 +45,7 @@
     const MORPH_ANIM_PORTRAIT = new Set(['克特', '卡司特王', '思克巴女皇', '死亡騎士', '炎魔', '白金法師', '白金騎士', '艾莉絲', '銀光法師', '銀光騎士', '騎士范德', '黃金法師', '黃金騎士', '黑暗法師', '黑暗騎士',
         '亞力安', '人形殭屍', '侏儒', '哥布林', '地靈', '多羅', '妖魔', '妖魔弓箭手', '小惡魔', '巴列斯', '巴風特', '思克巴', '惡魔', '歐吉', '死亡', '狼人', '萊肯', '食人妖精王', '食屍鬼', '骷髏弓箭手', '骷髏斧手', '骷髏槍兵', '黑暗妖精刺客',   // 🧝 v3.0.50 +23 變身動態立繪
         '反王肯恩', '吸血鬼', '巨人', '白金巡守', '賽尼斯', '銀光巡守', '阿魯巴', '黃金巡守', '黑暗巡守', '黑暗精靈',   // 🧝 v3.0.52 +10 變身動態立繪
-        '卡士柏', '史巴托', '妖魔巡守', '妖魔鬥士', '巨大牛人', '巴土瑟', '暴走兔', '果凍怪', '格利芬', '歐姆民兵', '獨眼巨人', '甘地妖魔', '石頭高崙', '紙人', '羅孚妖魔', '西瑪', '那魯加妖魔', '都達瑪拉妖魔', '重裝歐姆', '長老', '阿吐巴妖魔', '雪怪', '食人妖精', '馬庫爾', '骷髏', '黑暗妖精運送員', '黑長者', '黑騎士',   // 🧝 v3.0.57 +28 變身動態立繪（合計 76＝POLY_TIERS 全形態·變身動畫全數到位）
-        '真死亡騎士 冥皇丹特斯', '烈焰的死亡騎士', '莉絲安']);   // 🌑 v3.4.67 冥皇執行劍變身＋烈焰死騎立繪；🏹 v3.5.7 莉絲安立繪
+        '卡士柏', '史巴托', '妖魔巡守', '妖魔鬥士', '巨大牛人', '巴土瑟', '暴走兔', '果凍怪', '格利芬', '歐姆民兵', '獨眼巨人', '甘地妖魔', '石頭高崙', '紙人', '羅孚妖魔', '西瑪', '那魯加妖魔', '都達瑪拉妖魔', '重裝歐姆', '長老', '阿吐巴妖魔', '雪怪', '食人妖精', '馬庫爾', '骷髏', '黑暗妖精運送員', '黑長者', '黑騎士']);   // 🧝 v3.0.57 +28 變身動態立繪（合計 76＝POLY_TIERS 全形態·變身動畫全數到位）
     const MORPH_PORTRAIT_REF_H = 191;   // 炎魔 morph 畫布高＝基準（用戶：炎魔目前大小剛好）
     let _morphPortrait = { name: null, body: [], shadow: [], weapon: [], i: 0, timer: null, bandH: 0 };
     function _portraitLayers(image) {   // 影子/武器覆疊層（動態建立→index.html/test.html 免改）
@@ -72,11 +71,11 @@
         const sh = document.getElementById('equipment-morph-shadow'); if (sh) sh.style.visibility = 'hidden';
         const wp = document.getElementById('equipment-morph-weapon'); if (wp) wp.style.visibility = 'hidden';
     }
-    function _startMorphPortrait(dir, image, tree) {   // 逐號探測 morph_0..N（含 _s/_w）→ 8fps 三層同步循環·tree 預設 morphanim（🧝 真夏納職業式變身→classanim）
+    function _startMorphPortrait(dir, image) {   // 逐號探測 morph_0..N（含 _s/_w）→ 8fps 三層同步循環
         _stopMorphPortrait();
         _morphPortrait.name = dir;
         image.classList.add('morph-anim-portrait');
-        const base = 'assets/' + (tree || 'morphanim') + '/' + encodeURIComponent(dir) + '/';
+        const base = 'assets/morphanim/' + encodeURIComponent(dir) + '/';
         let natH = 0, pending = 3;
         const seqs = { body: [], shadow: [], weapon: [] };
         const done = () => {
@@ -174,7 +173,7 @@
         const box = el('equipment-morph-snapshot');
         if (!box || typeof player === 'undefined' || !player) return;
         const form = player._setPoly || ((player.buffs && player.buffs.poly > 0 && player.poly) ? player.poly : null);
-        if (!form || form.keepClassAppearance) { _stopMorphPortrait(); const _im = el('equipment-morph-image'); if (_im) _im.setAttribute('data-morph', ''); box.classList.add('hidden'); return; }
+        if (!form) { _stopMorphPortrait(); const _im = el('equipment-morph-image'); if (_im) _im.setAttribute('data-morph', ''); box.classList.add('hidden'); return; }
         box.classList.remove('hidden');
         el('equipment-morph-name').textContent = form.n || '變身';
         const aliases = {
@@ -190,15 +189,11 @@
         const image = el('equipment-morph-image');
         // 🖼️ v3.0.33 圖片退回鏈＋只在「變身名稱改變」時重載：專屬立繪(assets/morph/*.jpg) → 該怪戰鬥動畫首幀(assets/anim/<原名>/idle_0.png) → 隱藏。
         //   守衛避免 500ms 定時刷新每次都把 src 重設回可能 404 的立繪 → 退回鏈重跑造成閃爍。
-        const _pKey = form.classMorph ? ((form.n || '') + (player.avatar || '')) : (form.n || '');   // 🧝 v3.5.21 真夏納：立繪逐職業性別（換職業存檔也要換立繪）
-        if (image.getAttribute('data-morph') !== _pKey) {
-            image.setAttribute('data-morph', _pKey);
+        if (image.getAttribute('data-morph') !== (form.n || '')) {
+            image.setAttribute('data-morph', form.n || '');
             image.classList.remove('no-image');
             image.alt = form.n || '變身快照';
-            if (form.classMorph) {   // 🧝 真夏納：職業式變身立繪＝assets/classanim/<形態名><avatar>/morph_*
-                image.onerror = null;
-                _startMorphPortrait(_pKey, image, 'classanim');
-            } else if (MORPH_ANIM_PORTRAIT.has(imageName)) {   // 🎬 v3.0.44 動態立繪（morph.spr 幀循環）
+            if (MORPH_ANIM_PORTRAIT.has(imageName)) {   // 🎬 v3.0.44 動態立繪（morph.spr 幀循環）
                 image.onerror = null;
                 _startMorphPortrait(imageName, image);
             } else {   // 其餘：舊 .jpg → 動畫首幀 → 隱藏 退回鏈
@@ -377,6 +372,33 @@
         requestAnimationFrame(fitEquipmentWindowToViewport);
     };
 
+    function restoreSavedPosition() {
+        const frame = el('equipment-window-frame');
+        if (!frame) return;
+        
+        let savedX = localStorage.getItem('eq_window_x');
+        let savedY = localStorage.getItem('eq_window_y');
+        
+        if (savedX !== null && savedY !== null) {
+            let x = parseFloat(savedX);
+            let y = parseFloat(savedY);
+            if (x >= -100 && x < innerWidth && y >= -100 && y < innerHeight) {
+                frame.style.left = x + 'px';
+                frame.style.top = y + 'px';
+                frame.style.transform = 'none';
+                return;
+            }
+        }
+        
+        // 預設位置：置於畫面中間偏右
+        const defaultLeft = Math.round(innerWidth * 0.5 - frame.offsetWidth * 0.5 + 100);
+        const defaultTop = Math.round(innerHeight * 0.5 - frame.offsetHeight * 0.5);
+        
+        frame.style.left = Math.max(10, Math.min(innerWidth - frame.offsetWidth - 10, defaultLeft)) + 'px';
+        frame.style.top = Math.max(10, Math.min(innerHeight - frame.offsetHeight - 10, defaultTop)) + 'px';
+        frame.style.transform = 'none';
+    }
+
     function fitEquipmentWindowToViewport() {
         const frame = el('equipment-window-frame');
         const win = el('equipment-window');
@@ -410,16 +432,8 @@
             frame.classList.remove('side-open');
             return;
         }
-        const rect = frame.getBoundingClientRect();
-        const side = frame.classList.contains('side-open') ? el('equipment-side-panel') : null;
-        const sideWidth = side && !side.classList.contains('hidden') ? side.getBoundingClientRect().width + 8 : 0;
-        const totalWidth = rect.width + sideWidth;
-        let left = rect.left, top = rect.top;
-        left = Math.max(4, Math.min(left, innerWidth - totalWidth - 4));
-        top = Math.max(4, Math.min(top, innerHeight - rect.height - 4));
-        frame.style.left = left + 'px';
-        frame.style.top = top + 'px';
-        frame.style.transform = 'none';
+        
+        restoreSavedPosition();
     }
 
     window.refreshEquipmentWindow = function () {
@@ -436,27 +450,43 @@
         const win = el('equipment-window');
         if (!win) return;
         const host = el('tab-content-panel');
+        const shouldEmbed = innerWidth <= 768;
+        
         if (host) {
-            host.classList.toggle('equipment-panel-host', visible);
-            if (!visible || innerWidth > 768) host.style.removeProperty('--equipment-panel-height');
+            host.classList.toggle('equipment-panel-host', visible && shouldEmbed);
+            if (!visible || !shouldEmbed) host.style.removeProperty('--equipment-panel-height');
             else host.style.setProperty('--equipment-panel-height', Math.ceil(Math.min(host.getBoundingClientRect().width, 366) * 408 / 183) + 'px');
         }
-        win.classList.add('equipment-window-embedded');
+        
+        if (shouldEmbed) {
+            win.classList.add('equipment-window-embedded');
+        } else {
+            win.classList.remove('equipment-window-embedded');
+        }
+        
         win.classList.toggle('hidden', !visible);
         win.setAttribute('aria-hidden', visible ? 'false' : 'true');
+        
         if (!visible) return;
-        if (innerWidth <= 768) {
-            const scroller = el('game-screen');
-            if (scroller && host) {
-                const scrollerRect = scroller.getBoundingClientRect();
-                const hostRect = host.getBoundingClientRect();
-                if (hostRect.bottom > scrollerRect.bottom) scroller.scrollTop += hostRect.bottom - scrollerRect.bottom + 8;
-                if (hostRect.top < scrollerRect.top) scroller.scrollTop -= scrollerRect.top - hostRect.top + 8;
+        
+        if (shouldEmbed) {
+            if (innerWidth <= 768) {
+                const scroller = el('game-screen');
+                if (scroller && host) {
+                    const scrollerRect = scroller.getBoundingClientRect();
+                    const hostRect = host.getBoundingClientRect();
+                    if (hostRect.bottom > scrollerRect.bottom) scroller.scrollTop += hostRect.bottom - scrollerRect.bottom + 8;
+                    if (hostRect.top < scrollerRect.top) scroller.scrollTop -= scrollerRect.top - hostRect.top + 8;
+                }
             }
+            closeEquipmentSidePanel();
+            refreshEquipmentWindow();
+            requestAnimationFrame(fitEquipmentWindowToViewport);
+        } else {
+            closeEquipmentSidePanel();
+            refreshEquipmentWindow();
+            requestAnimationFrame(restoreSavedPosition);
         }
-        closeEquipmentSidePanel();
-        refreshEquipmentWindow();
-        requestAnimationFrame(fitEquipmentWindowToViewport);
     };
 
     window.openEquipmentWindow = function () {
@@ -481,7 +511,12 @@
         const handle = el('equipment-window-drag');
         if (!frame || !handle) return;
         const win = el('equipment-window');
-        if (win) win.classList.add('equipment-window-embedded');
+        
+        const shouldEmbed = false;
+        if (win) {
+            win.classList.remove('equipment-window-embedded');
+        }
+        
         const background = frame.querySelector('.equipment-window-bg');
         if (background) {
             background.onerror = function () {
@@ -498,33 +533,45 @@
         el('equipment-window-next').onclick = function () { page = 1; refreshEquipmentWindow(); };
 
         handle.addEventListener('pointerdown', function (event) {
-            const rect = frame.getBoundingClientRect();
-            drag = { id: event.pointerId, dx: event.clientX - rect.left, dy: event.clientY - rect.top };
+            if (win.classList.contains('equipment-window-embedded')) return;
+            drag = {
+                id: event.pointerId,
+                startX: event.clientX,
+                startY: event.clientY,
+                startLeft: frame.offsetLeft,
+                startTop: frame.offsetTop
+            };
             handle.setPointerCapture(event.pointerId);
             frame.classList.add('is-dragging');
             event.preventDefault();
         });
         handle.addEventListener('pointermove', function (event) {
             if (!drag || drag.id !== event.pointerId) return;
+            let currentScale = parseFloat(localStorage.getItem('game_scale') || '1');
+            let targetX = drag.startLeft + (event.clientX - drag.startX) / currentScale;
+            let targetY = drag.startTop + (event.clientY - drag.startY) / currentScale;
+
             const side = frame.classList.contains('side-open') ? el('equipment-side-panel') : null;
             const sideWidth = side && !side.classList.contains('hidden') ? side.getBoundingClientRect().width + 8 : 0;
-            const maxX = Math.max(0, innerWidth - frame.offsetWidth - sideWidth);
-            const maxY = Math.max(0, innerHeight - frame.offsetHeight);
-            frame.style.left = Math.max(0, Math.min(maxX, event.clientX - drag.dx)) + 'px';
-            frame.style.top = Math.max(0, Math.min(maxY, event.clientY - drag.dy)) + 'px';
+            const maxX = Math.max(0, (innerWidth / currentScale) - frame.offsetWidth - sideWidth);
+            const maxY = Math.max(0, (innerHeight / currentScale) - frame.offsetHeight);
+            frame.style.left = Math.max(0, Math.min(maxX, targetX)) + 'px';
+            frame.style.top = Math.max(0, Math.min(maxY, targetY)) + 'px';
             frame.style.transform = 'none';
         });
         function stopDrag(event) {
             if (!drag || drag.id !== event.pointerId) return;
             drag = null;
             frame.classList.remove('is-dragging');
+            
+            localStorage.setItem('eq_window_x', frame.offsetLeft);
+            localStorage.setItem('eq_window_y', frame.offsetTop);
         }
         handle.addEventListener('pointerup', stopDrag);
         handle.addEventListener('pointercancel', stopDrag);
         window.addEventListener('resize', fitEquipmentWindowToViewport);
         const gameScroller = el('game-screen');
         if (gameScroller) gameScroller.addEventListener('scroll', fitEquipmentWindowToViewport, { passive: true });
-        // 純顯示更新：讓卷軸到期、重新變身或套裝切換能即時反映，不改動任何變身判定。
         window.setInterval(function () {
             const win = el('equipment-window');
             if (win && !win.classList.contains('hidden')) renderMorphSnapshot();

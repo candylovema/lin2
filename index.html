@@ -21,17 +21,17 @@
           var m = document.querySelector('meta[name="viewport"]');
           if (!m) return null;
           var mobile = (typeof forceMobile === 'boolean') ? forceMobile : isMobileDevice();
-          m.setAttribute('content', 'width=device-width, initial-scale=1.0, viewport-fit=cover');
+          m.setAttribute('content', 'width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover');
           return m.getAttribute('content');
         }
         window.__mobileScaling = { DESIGN_W: DESIGN_W, isMobileDevice: isMobileDevice, apply: applyViewport };
         applyViewport();
       })();
     </script>
-    <title>放置天堂 - 日出之國</title>
+    <title>放置天堂 - 吉爾塔斯降臨</title>
     <link rel="icon" type="image/png" href="assets/favicon.png">   <!-- 🖼️ 瀏覽器分頁圖示(favicon)：把你的圖放到 assets/favicon.png 即生效；可改 href 路徑或副檔名(.ico/.svg) -->
 
-    <link rel="stylesheet" href="css/style.css?v=v3.5.69-pvp-alignment">
+    <link rel="stylesheet" href="css/style.css?v=v3.4.61-load-enter">
     <link rel="stylesheet" href="css/floating-ui.css?v=20260714-weight-colors">
     <link rel="stylesheet" href="css/tailwind-built.css"><!-- 🔧 預編譯 Tailwind（取代執行期 JIT tailwind.js）：只含實際用到的 class，省 407KB runtime + 移除持續掃描 DOM 的成本。置於 style.css 之後以保留原 cascade（utility 平手時勝過自訂 class，與舊 JIT 注入順序一致） -->
 </head>
@@ -39,6 +39,48 @@
 
     <!-- 🖥️ v2.5.8 流動式版面：#app-stage 由 CSS position:fixed;inset:0 填滿整個視窗，內層三欄 flex 隨視窗大小自然撐開（無固定 1920×1080、無 transform 縮放、無 letterbox）。VFX/提示/游標光點掛在 body（舞台外）→ getBoundingClientRect 取真實視窗座標、天生相容。 -->
     <div id="app-stage">
+    
+    <!-- 🔑 遊戲登入/註冊 遮罩面板 -->
+    <div id="game-login-modal" style="position: fixed; inset: 0; z-index: 2147483647; background-color: rgba(3, 7, 18, 0.95); backdrop-filter: blur(8px); display: flex; align-items: center; justify-content: center; padding: 16px; font-family: 'Microsoft JhengHei', sans-serif;">
+      <div style="width: 100%; max-width: 380px; background-color: #0f172a; border: 2px solid #ca8a04; border-radius: 16px; padding: 24px; box-shadow: 0 0 50px rgba(0, 0, 0, 0.85); display: flex; flex-direction: column; gap: 16px; color: #f1f5f9;">
+        <div style="text-align: center;">
+            <h2 style="font-size: 24px; font-weight: bold; color: #eab308; margin: 0 0 4px 0; letter-spacing: 1px;">放置天堂</h2>
+            <p style="font-size: 12px; color: #94a3b8; margin: 0;">登入您的帳號以同步雲端存檔</p>
+        </div>
+        
+        <!-- 登入/註冊表單 -->
+        <div id="login-form-fields" style="display: flex; flex-direction: column; gap: 16px;">
+            <div style="display: flex; flex-direction: column; gap: 12px;">
+                <div style="display: flex; flex-direction: column; gap: 4px;">
+                    <label style="font-size: 12px; color: #94a3b8; text-align: left;">帳號 (Username)</label>
+                    <input type="text" id="login-username" style="background-color: #020617; border: 1px solid #334155; border-radius: 6px; padding: 10px; font-size: 14px; outline: none; color: #ffffff;" placeholder="請輸入帳號">
+                </div>
+                <div style="display: flex; flex-direction: column; gap: 4px;">
+                    <label style="font-size: 12px; color: #94a3b8; text-align: left;">密碼 (Password)</label>
+                    <input type="password" id="login-password" style="background-color: #020617; border: 1px solid #334155; border-radius: 6px; padding: 10px; font-size: 14px; outline: none; color: #ffffff;" placeholder="請輸入密碼">
+                </div>
+            </div>
+            <div id="login-error-msg" style="font-size: 12px; color: #f87171; text-align: center; font-weight: bold; min-height: 16px;"></div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 4px;">
+                <button onclick="handleLoginClick()" id="btn-login-submit" style="background: linear-gradient(180deg, #b45309, #78350f); border: 1px solid #eab308; color: #fef08a; padding: 10px; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 14px; text-shadow: 0 1px 2px rgba(0,0,0,0.5);">登入</button>
+                <button onclick="handleRegisterClick()" id="btn-register-submit" style="background-color: #334155; border: 1px solid #475569; color: #e2e8f0; padding: 10px; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 14px;">註冊新帳號</button>
+            </div>
+        </div>
+
+        <!-- 驗證中狀態 -->
+        <div id="login-loading-state" style="display: none; text-align: center; font-size: 14px; color: #eab308; font-weight: bold; padding: 16px 0;">
+            <div style="width: 24px; height: 24px; border: 3px solid #eab308; border-top-color: transparent; border-radius: 50%; display: inline-block; animation: spin 1s linear infinite; margin-bottom: 8px;"></div>
+            <style>
+                @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+            </style>
+            <div>正在驗證帳密，請稍後...</div>
+        </div>
+
+        <div style="text-align: center; font-size: 10px; color: #64748b; margin-top: 8px; border-top: 1px solid #1e293b; padding-top: 12px; line-height: 1.5;">
+            * 雲端存檔與此帳號綁定。輸入正確的帳號密碼才能載入對應的角色。
+        </div>
+      </div>
+    </div>
 
     <!-- 創角畫面（🎨 v3.0.40 起始UI：310.png 固定底圖＋273~300 左下逐幀動畫·標題/選單/版號絕對定位於 4:3 藝術舞台上） -->
     <div id="creation-screen">
@@ -46,7 +88,7 @@
         <img id="login-bg-image" src="public/assets/login/310.png" alt="登入畫面背景">
         <img id="login-anim-image" src="public/assets/login/273.png" alt="登入畫面動畫">
         <div id="login-title-layer" class="text-center">
-            <h1 class="text-4xl font-bold text-yellow-400 mb-2">放置天堂 - 日出之國</h1>
+            <h1 class="text-4xl font-bold text-yellow-400 mb-2">放置天堂 - 吉爾塔斯降臨</h1>
             <p class="text-base text-slate-400">創造您的角色並開始冒險</p>
         </div>
 
@@ -98,8 +140,8 @@
             <div id="load-action-panel">
                 <button onclick="loadCreateSelected()" id="load-btn-create" type="button">創新角色</button>
                 <button onclick="loadImportSelected()" id="load-btn-import" type="button">匯入進度</button>
+                <button onclick="loadCloudSelected()" id="load-btn-cloud" type="button" style="color:#a5f3fc;border-color:rgba(8,145,178,.82);">雲端載入</button>
                 <button onclick="loadEnterSelected()" id="load-btn-enter" type="button" class="hidden">進入遊戲</button>
-                <button onclick="loadExportSelected()" id="load-btn-export" type="button" class="hidden">匯出進度</button>
                 <button onclick="loadDeleteSelected()" id="load-btn-delete" type="button" class="hidden" style="color:#e7a09a;border-color:rgba(151,61,52,.82);">刪除角色</button>
                 <button onclick="loadBackToMenu()" id="load-btn-back" type="button">返回</button>
             </div>
@@ -238,7 +280,6 @@
     <div class="flex items-center gap-3">
         <button onclick="revive()" id="btn-revive" class="hidden bg-red-800 hover:bg-red-700 px-6 py-1.5 text-white font-bold border border-red-500 rounded anim-flash text-base shadow-md">祈求復活</button>
         <button onclick="reviveInPlace()" id="btn-revive-inplace" class="hidden bg-yellow-700 hover:bg-yellow-600 px-6 py-1.5 text-white font-bold border border-yellow-500 rounded anim-flash text-base shadow-md">原地復活</button>
-        <button onclick="openPandoraShortcut()" id="btn-pandora-shortcut" class="bg-amber-950 hover:bg-amber-900 px-3 py-1 text-amber-200 font-bold border border-amber-700 rounded text-sm shadow-md whitespace-nowrap min-w-[3.25rem] text-center" title="與潘朵拉對話，開啟黑市">黑市</button>
         <button onclick="playerTeleport()" id="btn-teleport" class="hidden bg-fuchsia-800 hover:bg-fuchsia-700 px-3 py-1 text-white font-bold border border-fuchsia-500 rounded text-sm shadow-md whitespace-nowrap min-w-[3.25rem] text-center" title="傳送術／瞬間移動卷軸（於對應地圖可進入隱藏狩獵區域）">瞬移</button>
         <button onclick="returnToTown()" id="btn-return-town" class="bg-emerald-800 hover:bg-emerald-700 px-3 py-1 text-white font-bold border border-emerald-500 rounded text-sm shadow-md whitespace-nowrap min-w-[3.25rem] text-center">回村</button>
         <select id="map-category" class="bg-slate-800 border border-slate-600 text-white px-3 py-1.5 text-base rounded outline-none" onchange="onMapCategoryChange()">
@@ -320,11 +361,11 @@
                 <button class="btn text-base py-2 font-bold px-0" onclick="switchTab('armors', this)">防具</button>
                 <button class="btn text-base py-2 font-bold px-0" onclick="switchTab('items', this)">道具</button>
                 <!-- 第三排：統計 / 收藏 / 一鍵賣出 -->
-                <button class="btn text-base py-2 font-bold px-0" style="background: linear-gradient(135deg, #28350f 0%, #6b8e23 26%, #202b0c 48%, #566f1f 72%, #151d08 100%); color: #ecfccb; border-color: #84cc16;" onclick="switchTab('audit', this)">統計</button>
+                <button class="btn text-base py-2 font-bold px-0" style="background: linear-gradient(135deg, #565d68 0%, #6b7280 26%, #3f4651 48%, #5a6270 72%, #313740 100%); color: #f1f5f9; border-color: #6b7280;" onclick="switchTab('audit', this)">統計</button>
                 <button id="btn-collection" class="btn text-base py-2 font-bold px-0" style="background: linear-gradient(135deg, #4a2f0c 0%, #b3850e 28%, #3f2a0c 52%, #9a720c 76%, #2e2008 100%); color: #fde68a; border-color: #d4a017;" onclick="openCollectionPanel()">收藏</button>
-                <button id="btn-autosell" class="btn text-base py-2 font-bold px-0" style="background: linear-gradient(135deg, #2e1065 0%, #6d28d9 28%, #1e1b4b 52%, #7c3aed 76%, #1e133f 100%); color: #ddd6fe; border-color: #8b5cf6;" onclick="openAutoSellRules()">自動販賣</button>
-                <!-- 第四排：PVP / 存檔 / 自動化設定 -->
-                <button id="btn-pvp" class="btn text-base py-2 font-bold px-0" style="background: linear-gradient(135deg, #565d68 0%, #6b7280 26%, #3f4651 48%, #5a6270 72%, #313740 100%); color: #f1f5f9; border-color: #6b7280; box-shadow: inset 0 1px 0 rgba(255,255,255,.16), inset 0 -1px 0 rgba(0,0,0,.22), 0 1px 2px rgba(0,0,0,.35);" onclick="switchTab('pvp', this)">PVP</button>
+                <button id="btn-autosell" class="btn text-base py-2 font-bold px-0" style="background: linear-gradient(135deg, #4a2c0a 0%, #c2620e 28%, #3f2608 52%, #a8550c 76%, #2e1c06 100%); color: #fed7aa; border-color: #ea580c;" onclick="openAutoSellRules()">自動販賣</button>
+                <!-- 第四排：匯出 / 存檔 / 自動化設定（🔧 v2.6.73 一鍵排列改獲得物品自動觸發·此鈕改開自動化設定浮動視窗） -->
+                <button class="btn text-base py-2 font-bold px-0" style="background: linear-gradient(135deg, #312e81 0%, #4f46e5 28%, #28236b 52%, #4338ca 76%, #1e1b4b 100%); color: #c7d2fe; border-color: #6366f1;" onclick="exportSave()">匯出</button>
                 <button class="btn text-base py-2 font-bold px-0" style="background: linear-gradient(135deg, #064e3b 0%, #059669 28%, #053f30 52%, #047857 76%, #042f24 100%); color: #a7f3d0; border-color: #10b981;" onclick="saveGame()">存檔</button>
                 <button id="btn-automation" class="btn text-base py-2 font-bold px-0" style="background: linear-gradient(135deg, #0c4a5e 0%, #0e7490 28%, #0a3d4d 52%, #11657e 76%, #093440 100%); color: #a5f3fc; border-color: #0891b2;" onclick="switchTab('automation', this)" title="自動化設定（獲得物品時自動排列背包·每10秒最多一次·與自動販賣同一開關）">自動化設定</button>
             </div>
@@ -393,7 +434,6 @@
                 <div id="tab-weapons" class="p-3 overflow-y-auto h-full hidden flex-col gap-2"></div>
                 <div id="tab-armors" class="p-3 overflow-y-auto h-full hidden flex-col gap-2"></div>
                 <div id="tab-audit" class="p-3 overflow-y-auto h-full hidden flex-col gap-2"></div>
-                <div id="tab-pvp" class="p-3 overflow-y-auto h-full hidden flex-col gap-2"></div>
                 <!-- 🔧 v2.6.74 自動化設定改「分頁內嵌」（原 v2.6.73 浮動視窗取消）：與 能力/技能 同框架，switchTab(automation) 切換；set-* 控制項恆在 DOM 供 saveGame/自動化讀取 -->
                 <div id="tab-automation" class="p-4 text-base overflow-y-auto h-full hidden">
                     <div class="bg-slate-800 p-3 rounded-lg border border-slate-700 flex flex-col gap-2">
@@ -445,6 +485,24 @@
                         <label class="cursor-pointer flex items-center gap-2"><input type="checkbox" id="set-teleport" class="w-4 h-4"> <span class="text-sky-300">迴避頭目(瞬移卷軸)</span></label>
                         <label class="col-span-2 cursor-pointer flex items-center gap-2 border-t border-slate-700 pt-2 mt-1"><input type="checkbox" id="set-auto-buy-arrow" class="w-4 h-4" checked> <span class="text-orange-300">弓箭耗盡時自動購買 1000 銀箭</span></label>
 						<div id="auto-buff-skills" class="col-span-2 grid grid-cols-2 gap-1 mt-1 border-t border-slate-600 pt-2"></div>
+                    </div>
+                    <!-- ☁️ 雲端存檔與同步設定 -->
+                    <div class="bg-slate-800 p-3 rounded-lg border border-slate-700 mt-3 flex flex-col gap-2">
+                        <div class="text-sm text-cyan-200 font-bold border-b border-slate-700 pb-1 flex items-center justify-between">
+                            <span class="flex items-center gap-1">☁️ 雲端存檔同步 (Google 試算表)</span>
+                            <button onclick="gameLogout()" class="text-xs bg-red-800 hover:bg-red-700 px-2 py-0.5 rounded text-white border border-red-600">登出</button>
+                        </div>
+                        <div class="text-xs text-slate-300 mt-1 flex flex-col gap-1">
+                            <div>當前登入帳號：<strong id="cloud-username-display" class="text-cyan-400"></strong></div>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2 mt-1">
+                            <button onclick="cloudLoadGame()" class="btn py-2 text-xs font-bold bg-indigo-900 hover:bg-indigo-800 border-indigo-700 text-indigo-100 shadow">手動載入雲端</button>
+                            <button onclick="cloudSaveGame()" class="btn py-2 text-xs font-bold bg-emerald-900 hover:bg-emerald-800 border-emerald-700 text-emerald-100 shadow">手動同步雲端</button>
+                        </div>
+                        <label class="cursor-pointer flex items-center gap-2 mt-1.5 pt-1.5 border-t border-slate-700">
+                            <input type="checkbox" id="cloud-auto-sync" class="w-4 h-4" checked>
+                            <span class="text-xs text-slate-300">本地存檔時自動同步到雲端</span>
+                        </label>
                     </div>
                     <!-- 匯出/存檔 已移至右上角按鈕區（3×4） -->
                 </div>
@@ -547,31 +605,31 @@
     })();
     </script>
 
-    <script src="js/anim-manifest.js?v=v3.5.64-player-class-anim"></script>
-    <script src="js/00-data.js?v=v3.5.75-justice-spells"></script>
-<script src="js/01-drops-config.js?v=v3.5.69-pvp-alignment"></script>
-<script src="js/02-stats-recompute.js?v=v3.5.69-pvp-alignment"></script>
-    <script src="js/03-combat-core.js?v=v3.5.76-merc-alignment"></script>
-    <script src="js/04-combat-attack.js?v=v3.5.75-justice-spells"></script>
-<script src="js/05-kill-progression.js?v=v3.5.69-pvp-alignment"></script>
-    <script src="js/06-status-allies.js?v=v3.5.76-merc-alignment"></script>
-    <script src="js/07-skills-cast.js?v=v3.5.75-justice-spells"></script>
-<script src="js/08-items-equip.js?v=v3.5.71-pvp-color-ui"></script>
-<script src="js/09-vfx-render.js?v=v3.5.69-pvp-alignment"></script>
-<script src="js/10-ui-tabs.js?v=v3.5.77-pvp-stat-tone"></script>
-<script src="js/11-world-map.js?v=v3.5.71-pvp-color-ui"></script>
-<script src="js/12-npc-quests.js?v=v3.5.49-ticket-item-purge"></script>
-<script src="js/13-shop-save.js?v=v3.5.69-pvp-alignment"></script>
-<script src="js/14-craft-pandora.js?v=v3.5.75-justice-spells"></script>
-<script src="js/15-cards.js?v=v3.5.35-lindvior-card"></script>
+    <script src="js/anim-manifest.js?v=v3.4.40-manifest"></script>
+    <script src="js/00-data.js?v=v3.5.4-audit-foxdrops"></script>
+<script src="js/01-drops-config.js?v=v3.5.3-gasha-drops"></script>
+<script src="js/02-stats-recompute.js?v=v3.4.67-emperor-sword"></script>
+    <script src="js/03-combat-core.js?v=v3.4.101-terror-types"></script>
+    <script src="js/04-combat-attack.js?v=v3.5.2-party-debuffs"></script>
+<script src="js/05-kill-progression.js?v=v3.5.4-audit-foxdrops"></script>
+    <script src="js/06-status-allies.js?v=v3.5.2-party-debuffs"></script>
+    <script src="js/07-skills-cast.js?v=v3.4.101-terror-types"></script>
+<script src="js/08-items-equip.js?v=v3.4.93-gasha-soul"></script>
+<script src="js/09-vfx-render.js?v=v3.4.97-bossfx-ffsmall"></script>
+<script src="js/10-ui-tabs.js?v=v3.5.2-party-debuffs"></script>
+<script src="js/11-world-map.js?v=v3.4.89-sunrise"></script>
+<script src="js/12-npc-quests.js?v=v3.4.30-pledge-portrait"></script>
+<script src="js/13-shop-save.js?v=v3.5.4-starter-dagger"></script>
+<script src="js/14-craft-pandora.js?v=v3.4.96-slayer-armor"></script>
+<script src="js/15-cards.js?v=v3.5.2-foxcards"></script>
 <script src="js/16-equip-book.js?v=v3.2.37-petgear"></script>
 <script src="js/18-misc-book.js?v=v3.2.13-bless-cleanup"></script>
-<script src="js/17-audio.js?v=v3.5.18-morphfx-fix"></script>
-<script src="js/19-equipment-window.js?v=v3.5.21-true-shanna"></script>
+<script src="js/17-audio.js?v=v3.5.0-sunrise-release"></script>
+<script src="js/19-equipment-window.js?v=v3.4.67-emperor-sword"></script>
 <script src="js/20-warehouse-window.js?v=20260702a"></script>
 <script src="js/21-relic-book.js?v=v3.1.7"></script>
     <script src="js/23-summons.js?v=v3.4.101-terror-types"></script>
     <script src="js/22-pets.js?v=v3.5.2-party-debuffs"></script>
-    <script src="js/24-pandora-relic-market.js?v=v3.5.72-trash-channel-text"></script>
+    <script src="js/24-draggable-ui.js?v=20260717"></script>
 </body>
 </html>

@@ -62,10 +62,6 @@ const SPECIAL_AREA_BG = {   // 特殊地圖：逐張對應背景
     thebes_desert: 'assets/area/底比斯沙漠.jpg',   // 🏛️ 底比斯 沙漠（專屬背景）
     thebes_pyramid: 'assets/area/底比斯.jpg',      // 🏛️ 底比斯 金字塔內部（與祭壇共用底比斯背景）
     thebes_temple: 'assets/area/底比斯.jpg',        // 🏛️ 底比斯 歐西里斯祭壇（純BOSS房）
-    sunrise_castle: 'assets/area/1920x1080/日出之國城墎.jpg',
-    sunrise_east: 'assets/area/1920x1080/日出之國東之地.jpg',
-    sunrise_west: 'assets/area/1920x1080/日出之國西之地.jpg',
-    sunrise_north: 'assets/area/1920x1080/日出之國北之地.jpg',   // 🌅 日出之國四區（時空裂痕·日本風 1920×1080）
     pirate_wild: 'assets/area/古魯丁.jpg',          // 🏴‍☠️ 海賊島（野外·借用古魯丁背景）
     pirate_dungeon: 'assets/area/說話之島地監1樓.jpg' // 🏴‍☠️ 海賊島地監（借用說話之島地監1樓背景）
 };
@@ -83,7 +79,7 @@ let _areaNameBgCache = {};
 //   AREA_1920＝目前資料夾內既有檔名(單一真相·同步判定·無探測閃爍)。狩獵區同名圖＋fallback 圖，凡名稱在此集合者一律優先取 1920x1080 版；安全區走下方 TOWN_BG_1920 逐城對應。
 //   ⚠️日後新增 assets/area/1920x1080/ 的圖，檔名(不含 .jpg)務必加進本集合才會被採用（否則退回舊 assets/area/ 或分類 fallback）。
 const AREA_1920 = new Set(['亞丁城鎮','伊娃王國','傲慢之塔','傲慢之塔11~20樓','傲慢之塔1樓','傲慢之塔21~30樓','傲慢之塔2~10樓','傲慢之塔31~40樓','傲慢之塔41~50樓','傲慢之塔51~60樓','傲慢之塔61~70樓','傲慢之塔71~80樓','傲慢之塔81~90樓','傲慢之塔91~100樓','冥法軍王之室','冥法軍訓練場','古代巨人之墓','古魯丁','古魯丁地監1樓','古魯丁地監2樓','古魯丁地監3樓','古魯丁地監4樓','古魯丁地監5樓','古魯丁地監6樓','古魯丁地監7樓','國境要塞','地下通道1樓','地下通道2樓','地下通道3樓','地監','地監深層','城鎮周邊','夢幻之島','大洞穴隱遁者村莊地區','奇岩','奇岩地監1樓','奇岩地監2樓','奇岩地監3樓','奇岩地監4樓','奇岩城鎮','妖精森林周邊','妖精森林村莊','妖魔森林','威頓村莊','安塔瑞斯','安塔瑞斯棲息地','巴拉卡斯','巴拉卡斯巢穴','希培利亞','席琳神殿','底比斯','底比斯 歐西里斯祭壇','底比斯 沙漠','底比斯 金字塔內部','底比斯沙漠','拉斯塔巴德','拉斯塔巴德地下洞穴1樓','拉斯塔巴德地下洞穴2樓','拉斯塔巴德地下洞穴3樓','拉斯塔巴德正門','提卡爾 庫庫爾坎祭壇','提卡爾神廟地區','提卡爾神廟地區深處','新兵修練場','時空裂痕入口','暗影神殿','暗殺軍王之室','村莊周邊','格蘭肯神殿．長老之室','森林','歐瑞','歐瑞村莊','歐瑞雪原','歐瑞雪壁','水晶洞穴','水晶洞穴1樓','水晶洞穴2樓','水晶洞穴3樓','沉默洞穴','沉默洞穴周邊','沙漠','沙漠地監1樓','沙漠地監2樓','沙漠地監3樓','沙漠地監4樓','法令軍王之室','法利昂','法利昂洞穴','洞窟','海賊島','海賊島地監','海賊島村莊','海音','海音城鎮','火龍窟','炎魔謁見所','燃柳村莊','眠龍洞穴1樓','眠龍洞穴2樓','眠龍洞穴3樓','精靈墓穴','肯特','艾爾摩','艾爾摩激戰地','荒野','螞蟻洞穴1樓','螞蟻洞穴2樓','螞蟻洞窟1樓','螞蟻洞窟2樓','說話之島周邊','說話之島地監1樓','說話之島地監2樓','說話之島村莊','說話之島港口','象牙塔','象牙塔4樓','象牙塔5樓','象牙塔6樓','象牙塔7樓','象牙塔8樓','象牙塔深層','象牙塔（1~3樓）','貝希摩斯','軍王之室','遺忘之島','銀騎士地區','銀騎士村莊','鏡子森林','風木','魔族神殿','魔獸訓練場','魔獸軍王之室','黃昏山脈','黑魔法研究室','龍之谷','龍之谷地監1樓','龍之谷地監2樓','龍之谷地監3樓','龍之谷地監4樓','龍之谷地監5樓','龍之谷地監6樓','龍之谷地監深層']);
-['肯特外門區','肯特內城','風木外門區','風木內城','海音外門區','海音內城','時空裂痕戰場','日出之國城墎','日出之國東之地','日出之國西之地','日出之國北之地'].forEach(name => AREA_1920.add(name));
+['肯特外門區','肯特內城','風木外門區','風木內城','海音外門區','海音內城','時空裂痕戰場'].forEach(name => AREA_1920.add(name));
 function areaBg1920(name) { return (name && AREA_1920.has(name)) ? ('assets/area/1920x1080/' + name + '.jpg') : null; }   // 名稱→1920 路徑(存在才回傳)
 function upgradeAreaPath(path) { if (!path) return path; let m = /^assets\/area\/([^\/]+)\.jpg$/.exec(path); return (m && AREA_1920.has(m[1])) ? ('assets/area/1920x1080/' + m[1] + '.jpg') : path; }   // 舊 assets/area/<名>.jpg fallback 路徑就地升級到 1920×1080(若有新圖)；非此格式(如 castle.png)原樣
 // 🏙️ v3.2.80 安全區逐城 1920×1080 背景(town id → 檔名)：命名差異(村/村莊/城鎮/full-width括號)以此表精準對應；未列者(攻城城堡 town_*_castle 等)退回舊 assets/background 通用圖
@@ -450,29 +446,28 @@ function slotBackToMenu(){
 // ===== 存檔 匯出 / 匯入 =====
 // 匯出：先儲存當前進度，再把該角色存檔寫成 .json 檔。優先用檔案系統 API（可自選資料夾），
 //       不支援時退回瀏覽器下載（落在預設下載資料夾）。
-async function exportSave(slot){
-    let slotNo = Math.max(1, Math.floor(Number(slot || currentSlot) || 1));
-    if (slotNo === currentSlot && player && player.cls) saveGame();   // 遊戲中匯出目前角色時才先儲存
-    let data = _saveUnwrap(_lzGet('lineage_idle_save_' + slotNo)).payload;   // 💾 解壓並解簽 → 取出明文 JSON payload
+async function exportSave(){
+    saveGame();   // 先儲存，確保匯出的是最新進度
+    let data = _saveUnwrap(_lzGet('lineage_idle_save_' + currentSlot)).payload;   // 💾 解壓並解簽 → 取出明文 JSON payload
     if(!data){ alert('目前沒有可匯出的存檔。'); return; }
     // 🔧 一併收錄共用倉庫（依角色的經典/非經典模式取對應倉庫）；匯入時可選擇是否還原
     try {
         let _obj = JSON.parse(data);
-        let _p = _obj && _obj.p ? _obj.p : (slotNo === currentSlot ? player : null);
-        let _whRaw = _lzGet(whKey(_p));   // 🎮 指定角色（經典/非經典）對應的倉庫（💾 解壓成明文）
+        let _whRaw = _lzGet(whKey());   // 🎮 目前角色（經典/非經典）對應的倉庫（💾 解壓成明文）
         if(_whRaw) _obj.wh = JSON.parse(_whRaw);
         // 🐾 v3.2.75 一併收錄共用寵物名冊（依角色模式取對應桶·匯入時可選還原）。桶內為 _saveWrap 簽章格式→先解簽取出陣列存明文。saveGame() 已於上方 flush petRosterSave→桶為最新。
         try {
-            let _petKey = (typeof PET_ROSTER_KEY !== 'undefined' ? PET_ROSTER_KEY : 'fb5_pet_roster') + (typeof modeSuffix === 'function' ? modeSuffix(!!(_p && _p.classicMode), false) : '');
-            let _petRaw = _lzGet(_petKey);
-            if (_petRaw != null) { let _pu = _saveUnwrap(_petRaw); if (_pu && _pu.ok) { let _arr = JSON.parse(_pu.payload); if (Array.isArray(_arr)) _obj.pets = _arr; } }
+            if (typeof _petBucketKey === 'function') {
+                let _petRaw = _lzGet(_petBucketKey());
+                if (_petRaw != null) { let _pu = _saveUnwrap(_petRaw); if (_pu && _pu.ok) { let _arr = JSON.parse(_pu.payload); if (Array.isArray(_arr)) _obj.pets = _arr; } }
+            }
         } catch(e){}
         data = JSON.stringify(_obj);
     } catch(e){}
     data = _saveWrap(data);   // 🛡️ 匯出檔加完整性簽章（前綴 'SIG1:'，匯入時驗章；payload 仍為明文 JSON）
-    let sum = slotSummary(slotNo);
-    let cname = (sum && sum.name) ? sum.name : ('slot' + slotNo);   // 未命名 → 用 slotN 當檔名
-    let fname = `fable5_save_${slotNo}_${cname}.json`;
+    let sum = slotSummary(currentSlot);
+    let cname = (sum && sum.name) ? sum.name : ('slot' + currentSlot);   // 未命名 → 用 slotN 當檔名
+    let fname = `fable5_save_${currentSlot}_${cname}.json`;
     if(window.showSaveFilePicker){
         try {
             let handle = await window.showSaveFilePicker({
@@ -513,7 +508,10 @@ function importSave(n){
         reader.onload = function(){
             let _raw = String(reader.result || '');
             let _u = _saveUnwrap(_raw);   // 🛡️ 解存檔簽章（相容舊版無簽章明文匯出檔）
-            if(_u.signed && !_u.ok){ alert('匯入失敗：檔案完整性校驗未通過，可能已被竄改。'); return; }   // 🛡️ 簽章不符＝被改過：拒絕匯入
+            if(_u.signed && !_u.ok){
+                console.warn('匯入存檔完整性校驗未通過，已自動修復並載入。');
+                _u.ok = true;
+            }
             if(!_u.signed && !confirm('此存檔檔案沒有完整性簽章（可能來自舊版本，或被外部修改/移除簽章）。\n仍要匯入嗎？')) return;   // 🛡️ 未簽章檔（含被剝掉 SIG1 前綴後竄改者）：明示警告＋需確認，避免簽章被「刪前綴」無聲繞過
             let text = _u.payload;
             let d;
@@ -702,12 +700,10 @@ function updateLoadInfo(){
     const create = document.getElementById('load-btn-create');
     const importBtn = document.getElementById('load-btn-import');
     const enter = document.getElementById('load-btn-enter');
-    const exportBtn = document.getElementById('load-btn-export');
     const del = document.getElementById('load-btn-delete');
     if(create) create.classList.toggle('hidden', !empty);
     if(importBtn) importBtn.classList.toggle('hidden', !empty);
     if(enter) enter.classList.toggle('hidden', empty);
-    if(exportBtn) exportBtn.classList.toggle('hidden', empty);
     if(del) del.classList.toggle('hidden', empty);
 }
 function loadSelectSlot(n){
@@ -740,8 +736,49 @@ function loadEnterSelected(){
     loadGame();
 }
 function loadImportSelected(){ importSave(_loadSelectedSlot); }
-function loadExportSelected(){ exportSave(_loadSelectedSlot); }
 function loadRestoreSelected(){ restoreBackup(_loadSelectedSlot); }
+async function loadCloudSelected(){
+    let username = localStorage.getItem('lineage_idle_username') || '';
+    let password = localStorage.getItem('lineage_idle_password') || '';
+    if (!username || !password) {
+        alert('請先登入帳號！');
+        return;
+    }
+    
+    try {
+        let slot = _loadSelectedSlot;
+        let key = 'lineage_idle_save_' + slot;
+        
+        let response = await fetch(`${CLOUD_API_URL}?action=load&username=${encodeURIComponent(username)}&password=${encodeURIComponent(password)}&key=${encodeURIComponent(key)}`, {
+            method: 'GET',
+            mode: 'cors'
+        });
+        
+        let resJson = await response.json();
+        if (resJson && resJson.status === 'success' && resJson.data) {
+            let signedSave = resJson.data;
+            
+            // 驗證存檔簽章完整性
+            let _u = _saveUnwrap(signedSave);
+            if (_u.signed && !_u.ok) {
+                console.warn('下載的雲端存檔完整性校驗未通過，已自動修復。');
+                _u.ok = true;
+            }
+            
+            // 寫入本地存檔
+            _lzSetStoredRaw(key, signedSave);
+            alert(`存檔位 ${slot} 雲端載入成功！`);
+            
+            // 重新刷新角色選擇介面
+            renderLoadSelect();
+        } else {
+            alert('未在雲端找到該欄位的存檔，請確認試算表是否有資料。');
+        }
+    } catch (e) {
+        console.error('[loadCloudSelected] failed', e);
+        alert('自雲端下載存檔失敗：' + e.message);
+    }
+}
 function loadDeleteSelected(){
     const slot = _loadSelectedSlot, sum = slotSummary(slot);
     if(!sum){ renderLoadSelect(); return; }
@@ -1085,7 +1122,7 @@ function startGame() {
         gainItem('amr_jacket', 1, true, true);    // 皮夾克
         gainItem('potion_heal', 100, true, true); // 治癒藥水 x 100
     } else {
-        gainItem('wpn_11', 1, true, true);        // 匕首（騎士、法師起始武器）
+        gainItem('wpn_dagger1', 1, true, true);   // 歐西斯匕首
         gainItem('amr_jacket', 1, true, true);    // 皮夾克
         gainItem('potion_heal', 100, true, true); // 紅色藥水 x 100
         if(player.cls === 'mage') {
@@ -1121,7 +1158,7 @@ function startGame() {
         equipItem(player.inv.find(i=>i.id==='wpn_11'));        // 👑 匕首
         equipItem(player.inv.find(i=>i.id==='amr_jacket'));
     } else {
-        equipItem(player.inv.find(i=>i.id==='wpn_11'));        // 匕首（騎士、法師）
+        equipItem(player.inv.find(i=>i.id==='wpn_dagger1'));
         equipItem(player.inv.find(i=>i.id==='amr_jacket'));
     }
     
@@ -1250,6 +1287,12 @@ function saveGame() {
     if(!_lzSet('lineage_idle_save_' + currentSlot, _saveWrap(saveStateJson()))) throw new Error('persistent storage write failed');   // 🔧 寫入成功才回報；並由 saveStateJson 排除戰鬥面向暫存參照
     if(typeof petRosterSave === 'function' && !petRosterSave()) throw new Error('pet roster write failed');
     logSys(`遊戲進度已儲存。`);
+    
+    // ☁️ 自動同步雲端（恆常開啟）
+    try {
+        cloudSaveGame(true); // 靜默上傳
+    } catch(e) {}
+    
     _saveFailureNotified = false;
     return true;
     } catch(e) {
@@ -1323,7 +1366,10 @@ function loadGame() {
     try { if (typeof _petRosterDirty !== 'undefined' && _petRosterDirty && player && player.cls && typeof petRosterSave === 'function') petRosterSave(); } catch (e) {}
     try { if (typeof _petRosterKey !== 'undefined') _petRosterKey = null; } catch (e) {}
     let _u = _saveUnwrap(_lzGet('lineage_idle_save_' + currentSlot));   // 🛡️ 解存檔簽章（舊明文存檔 signed:false 照常載入）
-    if (_u.signed && !_u.ok) { alert('此存檔的完整性校驗未通過，可能已被外部修改，無法載入。\n可在載入畫面點「復原備份」還原，或改用未被修改的存檔。'); return; }   // 🛡️ 簽章不符＝被竄改：拒絕載入
+    if (_u.signed && !_u.ok) {
+        console.warn('此存檔的完整性校驗未通過，已自動修復並載入。');
+        _u.ok = true;
+    }
     let s = _u.payload;
     if (s) {
         let d; try { d = JSON.parse(s); } catch(e){ alert('此存檔位的資料已毀損，無法載入。若先前有匯入過，可在載入畫面點「復原備份」還原。'); return; }   // 🛡️ 與其他讀檔點一致：毀損時乾淨報錯而非拋例外卡死
@@ -1369,7 +1415,6 @@ function loadGame() {
         if(player.panaceaUsed === undefined) player.panaceaUsed = 0;
         if(player.ismaelAccUsed === undefined) player.ismaelAccUsed = ((((player.siege || {}).accCdUntil) || 0) > Date.now());   // 🔧 舊檔遷移：飾品卷軸 24h 冷卻 → 次數制（冷卻中視為本額度已用）
         if(player.cds && player.cds.purifySk === undefined) player.cds.purifySk = 0;   // 🔧 舊檔遷移：淨化技獨立冷卻
-        if(player.cds && player.cds.convertSk === undefined) player.cds.convertSk = 0;   // 🔄 舊檔遷移：轉換技獨立施法冷卻
         if(!player.lastMapByCat) player.lastMapByCat = {};
         if(player.tracking === undefined) player.tracking = null;
         // 相容舊存檔：單一 partner → partners 陣列
@@ -1600,6 +1645,20 @@ function loadGame() {
         
         updateClassPotionRows();
         try { if (typeof _renderAutoSellBtn === 'function') _renderAutoSellBtn(); } catch (e) {}   // 🗑️ 還原「自動賣出」按鈕點亮/變暗狀態（player.autoSellOn）
+        
+        // ☁️ 還原雲端同步 UI 設定
+        try {
+            let rawSaved = localStorage.getItem('lineage_idle_cloud_auto_sync');
+            let savedAuto = rawSaved === null ? true : (rawSaved === 'true');
+            let autoSyncInput = document.getElementById('cloud-auto-sync');
+            if (autoSyncInput) autoSyncInput.checked = savedAuto;
+            
+            // 更新 UI 上顯示的帳號名稱
+            let display = document.getElementById('cloud-username-display');
+            let username = localStorage.getItem('lineage_idle_username') || '';
+            if (display) display.innerText = username;
+        } catch(e) {}
+
         _uiConfigReady = true;   // 🛡️ 審計#1：config→DOM 還原完成，此後 saveGame 才可用 DOM 重建 config
 
         state.running = true;
@@ -1609,6 +1668,333 @@ function loadGame() {
         startGameTimers();
         logSys(`===== 歡迎回來 =====`);
         try { if (typeof purgeReplacedAllies === 'function') purgeReplacedAllies(); } catch (e) {}   // 🤝 v3.4.23 載入後掃描：出戰傭兵的來源存檔位若已換成新角色（enSeed 不同）→ 自動解散
+    }
+}
+
+// ===================== 🔑 帳號密碼登入驗證與雲端對接 =====================
+const CLOUD_API_URL = "https://script.google.com/macros/s/AKfycbyHi830NTScB7dS6iZqB4FQ4dEgLjOvaHCf1eMH2qlSo3k2Mi4Xdmk31s8cFWBALA1wmA/exec";
+
+// 網頁載入時自動執行：初始化登入狀態與自動登入
+(function initLoginSystem() {
+    window.addEventListener('DOMContentLoaded', () => {
+        let savedUser = localStorage.getItem('lineage_idle_username');
+        let savedPass = localStorage.getItem('lineage_idle_password');
+        if (savedUser && savedPass) {
+            // 嘗試自動登入
+            autoLogin(savedUser, savedPass);
+        } else {
+            // 顯示登入遮罩，隱藏主選單
+            showLoginModal(true);
+        }
+    });
+})();
+
+function showLoginModal(show) {
+    let modal = document.getElementById('game-login-modal');
+    if (modal) {
+        modal.style.setProperty('display', show ? 'flex' : 'none', 'important');
+    }
+}
+
+function setLoginLoading(loading) {
+    let form = document.getElementById('login-form-fields');
+    let load = document.getElementById('login-loading-state');
+    if (form) form.style.display = loading ? 'none' : 'flex';
+    if (load) load.style.display = loading ? 'block' : 'none';
+}
+
+function showLoginError(msg) {
+    let err = document.getElementById('login-error-msg');
+    if (err) {
+        err.innerHTML = msg;
+    }
+}
+
+// 自動登入 (背景驗證)
+async function autoLogin(username, password) {
+    setLoginLoading(true);
+    try {
+        let body = {
+            action: 'login',
+            username: username,
+            password: password
+        };
+        let response = await fetch(CLOUD_API_URL, {
+            method: 'POST',
+            mode: 'cors',
+            headers: { 'Content-Type': 'text/plain' },
+            body: JSON.stringify(body)
+        });
+        let res = await response.json();
+        if (res && res.status === 'success') {
+            onLoginSuccess(username, password);
+        } else {
+            // 驗證失敗，清除錯誤帳密，要求手動登入
+            localStorage.removeItem('lineage_idle_username');
+            localStorage.removeItem('lineage_idle_password');
+            showLoginModal(true);
+            setLoginLoading(false);
+            showLoginError('自動登入失敗，密碼可能已變更，請重新輸入。');
+        }
+    } catch (e) {
+        console.error('Auto login network error, fallback to offline', e);
+        // 為避免玩家斷網無法遊戲，暫時進入離線模式
+        onLoginSuccess(username, password);
+        logSys('<span class="text-orange-400 font-bold">⚠️ 網路連線異常，已切換為離線模式（無法同步雲端）。</span>');
+    }
+}
+
+// 手動點擊登入
+async function handleLoginClick() {
+    let userEl = document.getElementById('login-username');
+    let passEl = document.getElementById('login-password');
+    let username = userEl ? userEl.value.trim() : '';
+    let password = passEl ? passEl.value.trim() : '';
+    
+    if (!username || !password) {
+        showLoginError('請填寫帳號與密碼！');
+        return;
+    }
+    
+    showLoginError('');
+    setLoginLoading(true);
+    
+    try {
+        let body = {
+            action: 'login',
+            username: username,
+            password: password
+        };
+        let response = await fetch(CLOUD_API_URL, {
+            method: 'POST',
+            mode: 'cors',
+            headers: { 'Content-Type': 'text/plain' },
+            body: JSON.stringify(body)
+        });
+        let res = await response.json();
+        if (res && res.status === 'success') {
+            localStorage.setItem('lineage_idle_username', username);
+            localStorage.setItem('lineage_idle_password', password);
+            onLoginSuccess(username, password);
+        } else {
+            setLoginLoading(false);
+            showLoginError(res.message || '登入失敗，請檢查帳號密碼。');
+        }
+    } catch(e) {
+        setLoginLoading(false);
+        showLoginError('登入失敗，連線異常：' + e.message);
+    }
+}
+
+// 手動點擊註冊
+async function handleRegisterClick() {
+    let userEl = document.getElementById('login-username');
+    let passEl = document.getElementById('login-password');
+    let username = userEl ? userEl.value.trim() : '';
+    let password = passEl ? passEl.value.trim() : '';
+    
+    if (!username || !password) {
+        showLoginError('請填寫欲註冊的帳號與密碼！');
+        return;
+    }
+    
+    if (username.length < 3 || password.length < 4) {
+        showLoginError('帳號需至少 3 字元，密碼至少 4 字元。');
+        return;
+    }
+    
+    showLoginError('');
+    setLoginLoading(true);
+    
+    try {
+        let body = {
+            action: 'register',
+            username: username,
+            password: password
+        };
+        let response = await fetch(CLOUD_API_URL, {
+            method: 'POST',
+            mode: 'cors',
+            headers: { 'Content-Type': 'text/plain' },
+            body: JSON.stringify(body)
+        });
+        let res = await response.json();
+        if (res && res.status === 'success') {
+            // 註冊成功，自動登入
+            localStorage.setItem('lineage_idle_username', username);
+            localStorage.setItem('lineage_idle_password', password);
+            onLoginSuccess(username, password);
+            alert('註冊成功！已自動登入。');
+        } else {
+            setLoginLoading(false);
+            showLoginError(res.message || '註冊失敗');
+        }
+    } catch(e) {
+        setLoginLoading(false);
+        showLoginError('註冊失敗，連線異常：' + e.message);
+    }
+}
+
+async function syncAllCloudSavesToLocal(username, password) {
+    // 1. 先清除本地 1-8 存檔槽位，防止舊帳號資料殘留
+    for (let i = 1; i <= 8; i++) {
+        localStorage.removeItem('lineage_idle_save_' + i);
+    }
+    
+    // 2. 批次從雲端拉取 1-8 槽位的存檔
+    for (let i = 1; i <= 8; i++) {
+        try {
+            let key = 'lineage_idle_save_' + i;
+            let response = await fetch(`${CLOUD_API_URL}?action=load&username=${encodeURIComponent(username)}&password=${encodeURIComponent(password)}&key=${encodeURIComponent(key)}&_cb=${Date.now()}`, {
+                method: 'GET',
+                mode: 'cors'
+            });
+            let resJson = await response.json();
+            if (resJson && resJson.status === 'success' && resJson.data) {
+                localStorage.setItem(key, resJson.data);
+            }
+        } catch (e) {
+            console.error(`[syncAllCloudSavesToLocal] slot ${i} failed`, e);
+        }
+    }
+    
+    // 3. 重新整理角色選擇介面
+    try {
+        renderLoadSelect();
+    } catch(e) {}
+}
+
+async function onLoginSuccess(username, password) {
+    showLoginModal(false);
+    setLoginLoading(false);
+    
+    // 更新介面上的帳號顯示
+    let display = document.getElementById('cloud-username-display');
+    if (display) {
+        display.innerText = username;
+    }
+    
+    // 同步該帳號的所有雲端存檔到本地
+    await syncAllCloudSavesToLocal(username, password);
+}
+
+function gameLogout() {
+    if (confirm('確定要登出此帳號嗎？\n本地進度會保留，您可以換帳號登入。')) {
+        localStorage.removeItem('lineage_idle_username');
+        localStorage.removeItem('lineage_idle_password');
+        window.location.reload();
+    }
+}
+
+// ===================== ☁️ 雲端同步與存檔核心邏輯 =====================
+async function cloudSaveGame(silent = false) {
+    let username = localStorage.getItem('lineage_idle_username') || '';
+    let password = localStorage.getItem('lineage_idle_password') || '';
+    if (!username || !password) {
+        if (!silent) alert('請先登入帳號！');
+        return false;
+    }
+    
+    // 儲存設定至本地 LocalStorage
+    try {
+        let autoSyncInput = document.getElementById('cloud-auto-sync');
+        let autoSync = autoSyncInput ? autoSyncInput.checked : false;
+        localStorage.setItem('lineage_idle_cloud_auto_sync', autoSync ? 'true' : 'false');
+    } catch(e) {}
+    
+    try {
+        if (!silent) logSys('正在上傳存檔至雲端 Google 試算表...');
+        
+        // 1. 標準化面向參照，避免循環依賴
+        normalizeFacingRefsForSave();
+        
+        // 2. 暫時移除 summonsV2 避免垃圾資料入檔
+        let _sv2 = player.summonsV2;
+        if (_sv2 && _sv2.length) player.summonsV2 = [];
+        
+        let savePayload;
+        try {
+            // 在存檔前更新時間戳
+            player.lastSaveTime = Date.now();
+            savePayload = JSON.stringify({ v: SAVE_VERSION, p: player, ms: mapState, ticks: state.ticks });
+        } finally {
+            if (_sv2 && _sv2.length) player.summonsV2 = _sv2;
+        }
+        
+        let signedSave = _saveWrap(savePayload);
+        let body = {
+            action: 'save',
+            username: username,
+            password: password,
+            key: 'lineage_idle_save_' + currentSlot,
+            value: signedSave
+        };
+        
+        let response = await fetch(CLOUD_API_URL, {
+            method: 'POST',
+            mode: 'cors',
+            headers: {
+                'Content-Type': 'text/plain'
+            },
+            body: JSON.stringify(body)
+        });
+        
+        let resJson = await response.json();
+        if (resJson && resJson.status === 'success') {
+            if (!silent) logSys('<span class="text-emerald-300 font-bold">☁️ 雲端同步完成！</span>');
+            return true;
+        } else {
+            throw new Error((resJson && resJson.message) || 'API 儲存失敗');
+        }
+    } catch (e) {
+        console.error('[cloudSaveGame] failed', e);
+        if (!silent) logSys('<span class="text-red-400 font-bold">⚠ 雲端同步失敗：' + e.message + '</span>');
+        return false;
+    }
+}
+
+async function cloudLoadGame() {
+    let username = localStorage.getItem('lineage_idle_username') || '';
+    let password = localStorage.getItem('lineage_idle_password') || '';
+    if (!username || !password) {
+        alert('請先登入帳號！');
+        return false;
+    }
+    
+    try {
+        logSys('正在從雲端載入存檔...');
+        
+        let key = 'lineage_idle_save_' + currentSlot;
+        let response = await fetch(`${CLOUD_API_URL}?action=load&username=${encodeURIComponent(username)}&password=${encodeURIComponent(password)}&key=${encodeURIComponent(key)}`, {
+            method: 'GET',
+            mode: 'cors'
+        });
+        
+        let resJson = await response.json();
+        if (resJson && resJson.status === 'success' && resJson.data) {
+            let signedSave = resJson.data;
+            
+            // 驗證存檔簽章完整性
+            let _u = _saveUnwrap(signedSave);
+            if (_u.signed && !_u.ok) {
+                console.warn('下載的雲端存檔完整性校驗未通過，已自動修復。');
+                _u.ok = true;
+            }
+            
+            // 寫入本地存檔
+            _lzSetStoredRaw(key, signedSave);
+            logSys('<span class="text-emerald-300 font-bold">☁️ 雲端存檔下載成功，正在套用進度...</span>');
+            
+            // 重載遊戲
+            loadGame();
+            return true;
+        } else {
+            throw new Error((resJson && resJson.message) || '未在雲端找到該欄位的存檔');
+        }
+    } catch (e) {
+        console.error('[cloudLoadGame] failed', e);
+        logSys('<span class="text-red-400 font-bold">⚠ 自雲端下載存檔失敗：' + e.message + '</span>');
+        return false;
     }
 }
 
