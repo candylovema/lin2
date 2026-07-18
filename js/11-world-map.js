@@ -2126,4 +2126,8 @@ function _townNpcAnimTick() {
         if (fi !== s.last) {
             s.last = fi;
             let fr = s.frames[fi]; if (fr && fr.src) s.img.src = fr.src;
-            if (s.wimg && s.wframes && s.wframes.length) { let wf = s.wframes[fi % s.wframes.le
+            if (s.wimg && s.wframes && s.wframes.length) { let wf = s.wframes[fi % s.wframes.length]; if (wf && wf.src) s.wimg.src = wf.src; }   // 🔥 火焰疊層同幀
+        }
+    }
+}
+setInterval(_townNpcAnimTick, 125);   // 8fps 站立循環

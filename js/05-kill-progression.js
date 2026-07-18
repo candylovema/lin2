@@ -373,7 +373,7 @@ function killMob(idx) {
         let _clMult = (mob.n === '卡瑞' && itemId === 'wpn_dragonslayer') ? 1 : trialItemDropMult(itemId);   // 🔧 v2.6.75 卡瑞·屠龍劍：經典模式仍維持 100%（獎勵已綁「擊殺消耗四任務道具」的成本·不受 ×1/10）
         let _relicX2 = 1;   // 🏺 v3.2.17 幸運暴走兔腳（遺物·需裝備）：遺物掉落機率 ×2
         if (DB.items[itemId].relic) { try { for (let _k in player.eq) { let _e = player.eq[_k]; if (_e && DB.items[_e.id] && DB.items[_e.id].relicDropX2) { _relicX2 = 2; break; } } } catch (e) {} }
-        if(Math.random() < (ratePct * _dropBase * _clMult * _relicX2) / 100) gainItem(itemId, 1);   // 🎮 試煉道具不受經典 ×1/10（trialItemDropMult 回 1）
+        if(Math.random() < (ratePct * _dropBase * _clMult * _relicX2 * 20) / 100) gainItem(itemId, 1);   // 🎮 試煉道具不受經典 ×1/10（trialItemDropMult 回 1），新制乘 20 倍
     });
 
     // === 🔧 萬能藥稀有掉落：等級 40 以上、非血盟。一般敵人 0.01%；頭目 1%（排除夢幻之島頭目），擊殺後隨機掉落 6 種萬能藥之一 ===
@@ -1056,4 +1056,12 @@ function updateReviveInPlaceBtn() {
     let btn = document.getElementById('btn-revive-inplace');
     if(!btn) return;
     let onCd = (player.reviveScrollCd || 0) > 0;
-    le
+    let rk = DB.skills.sk_resurrection;
+    let cost = rk ? player.d.getMpCost(rk.mp, rk.tier) : Infinity;
+    let hasRez = player.skills.includes('sk_resurrection') && player.mp >= cost;
+    let hasScroll = player.inv.some(i => i.id === 'scroll_revive');
+    if(player.dead && !onCd && (hasRez || hasScroll)) btn.classList.remove('hidden');
+    else btn.classList.add('hidden');
+}
+
+// ===================== 異常狀態 / 召喚物 / 手動技能 引擎 =====================

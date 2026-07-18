@@ -2947,3 +2947,51 @@ button.classic-skill-cell { cursor:pointer; }
         overflow: auto !important;
     }
 }
+
+/* 🆕 2D 戰鬥地圖定位樣式覆蓋 */
+#battle-view.area-fit {
+    position: relative !important;
+}
+#battle-view.area-fit #mob-list {
+    position: absolute !important;
+    left: 0 !important;
+    top: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    pointer-events: none !important;
+    display: block !important;
+}
+#battle-view.area-fit .mob-target {
+    position: absolute !important;
+    pointer-events: auto !important;
+    width: 80px !important;
+    height: 120px !important;
+    margin: 0 !important;
+    transform: none !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: flex-end !important;
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+}
+#battle-view.area-fit .mob-target .mob-img-wrap {
+    width: 100% !important;
+    height: 60px !important;
+    display: flex !important;
+    justify-content: center !important;
+    align-items: flex-end !important;
+}
+#battle-view.area-fit .mob-target .mob-img-wrap img {
+    max-height: 100% !important;
+    height: auto !important;
+}
+#battle-view.area-fit .mob-target .mob-name {
+    text-shadow: 0 1px 3px #000 !important;
+}
+#player-morph-sprite {
+    position: absolute !important;
+    transition: left 0.05s linear, bottom 0.05s linear;
+}
+
